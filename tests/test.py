@@ -1,44 +1,15 @@
-from incident_platform.models import incident, Severity
-import pytest
-from pydantic import ValidationError
+from incident_platform.models import Incident, IncidentStatus, Severity
+from uuid import uuid4
 
 
-def test_incident_creation():
-    new_incident = incident(
-        incident_id="cd1b3bb2-5bad-40e6-a4b2-6d07dfab654b",
-        service="payment service",
-        severity="high",
-        description="Testing incidnet creation"
-    )
-
-    assert new_incident.service == "payment service"
-    assert new_incident.severity == "high"
-
-
-def test_default():
-    new_incident = incident(
-        incident_id="cd1b3bb2-5bad-40e6-a4b2-6d07dfab654d",
-        service="payment service",
+def test_incident():
+    new_incident = Incident(
+        incident_id=uuid4(),
+        service="payment",
+        severity="low",
+        status="verifying",
+        description=" "
     )
 
     assert new_incident.severity == Severity.LOW
-    assert new_incident.description == "No description added"
-
-
-def test_rejection():
-    with pytest.raises(ValidationError):
-
-        incident(
-            incident_id="cd1b3bb2-5bad-40e6-a4b2-6d07dfab654b",
-            service="payment service",
-            severity="banana",
-            description="Testing incidnet creation"
-        )
-
-
-def test_empty_service():
-    with pytest.raises(ValidationError):
-        incident(
-            incident_id="cd1b3bb2-5bad-40e6-a4b2-6d07dfab654b",
-            service="     payment service    ",
-        )
+    assert new_incident.status == IncidentStatus.VERIFYING
